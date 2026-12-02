@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automated News Digest - Johnny El-Ammar</title>
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/project3.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="icon" href="img/logo.png" type="image/x-icon">
+</head>
+<body>
+
+  <header>
+    <nav class="navbar">
+      <ul class="nav-links">
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#projects" class="active">Projects</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+      <div class="burger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="project-hero animate-on-scroll">
+    <img src="img/mail.jpg" alt="Newsbox architecture" class="project-hero-img">
+    <h1 class="section-title">Automated Cyber &amp; IT News Digest</h1>
+    <p class="section-subtitle">A self-hosted service that reads the security news for me, ranks it by importance, and emails one digest every morning at 8am.</p>
+    <div class="tag-row">
+      <span class="tag">Python</span>
+      <span class="tag">Ubuntu Server</span>
+      <span class="tag">systemd</span>
+      <span class="tag">SQLite</span>
+      <span class="tag">Claude API</span>
+      <span class="tag">SMTP</span>
+      <span class="tag">Uptime Kuma</span>
+      <span class="tag">Tailscale</span>
+      <span class="tag">Vibe Coded with Claude</span>
+    </div>
+    <span class="project-status">&#9889; Status: Live &amp; Running</span>
+  </section>
+
+  <div class="container">
+
+    <!-- Disclosure -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">How It Was Built</h2>
+      <p class="detail-section-desc"><strong>This project was vibe coded.</strong> I directed the build with Anthropic's Claude: I set the goals and requirements, and we built, tested and refined it together in conversation, then I deployed and ran it myself.</p>
+      <div class="hardware-grid">
+        <div class="hardware-card">
+          <h3><i class="fas fa-lightbulb" style="margin-right:8px;"></i>What I Did</h3>
+          <p>Came up with the idea and the requirements, chose the hardware and OS, installed and configured the machine, created the Gmail App Password and API key, deployed the service, set up the timer and Uptime Kuma monitoring, and ran and debugged it live.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-robot" style="margin-right:8px;"></i>Where Claude Helped</h3>
+          <p>Generated most of the code (<code>digest.py</code>, the scoring rules and offline tests), the systemd files and the setup instructions, which I then tested and corrected against the real machine.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-graduation-cap" style="margin-right:8px;"></i>What I Learned</h3>
+          <p>Deploying and operating a scheduled service on Linux, systemd services and timers, least-privilege service users, secrets handling, API cost control, and monitoring. The build was AI-assisted, and I learned the system by running and fixing it.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overview -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">Overview</h2>
+      <p class="detail-section-desc">Newsbox collects stories from 15 security and IT news feeds plus the CISA Known Exploited Vulnerabilities list, removes duplicates, scores each story from 1 to 10, and sends a single ranked email at 08:00 every day. It runs on a small always-on Linux machine, uses only the Python standard library, and costs pennies a month to run.</p>
+      <div class="principles-grid">
+        <div class="principle-card"><i class="fas fa-bullseye"></i> Replaces checking a dozen news sites with one email, ranked by importance.</div>
+        <div class="principle-card"><i class="fas fa-feather-alt"></i> No frameworks and no third-party packages. Standard library Python only.</div>
+        <div class="principle-card"><i class="fas fa-coins"></i> Hybrid scoring: free rules do the bulk work, a small LLM re-ranks the best candidates.</div>
+        <div class="principle-card"><i class="fas fa-heartbeat"></i> Fails visibly. A failed or missing run triggers an alert.</div>
+        <div class="principle-card"><i class="fas fa-user-shield"></i> Runs as a locked-down service user, sandboxed by systemd.</div>
+      </div>
+    </div>
+
+    <!-- Platform -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">Platform</h2>
+      <p class="detail-section-desc">A dedicated machine running a minimal server install, separate from the main home lab.</p>
+      <div class="hardware-grid">
+        <div class="hardware-card">
+          <h3><i class="fab fa-ubuntu" style="margin-right:8px;"></i>Ubuntu Server 26.04 LTS</h3>
+          <p>Installed from a USB stick with only the OpenSSH server enabled. Timezone set to Europe/London so the 8am schedule is correct. Automatic security updates are on.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fab fa-python" style="margin-right:8px;"></i>Python 3.10+</h3>
+          <p>One script, no dependencies. HTTP with <code>urllib</code>, feeds parsed with <code>ElementTree</code>, history in SQLite, mail with <code>smtplib</code>. Nothing to install or keep patched.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-plug" style="margin-right:8px;"></i>Always On</h3>
+          <p>Sleep and hibernate are disabled, and the firmware is set to power on after an outage. Tailscale provides remote access with key expiry disabled, so the machine never locks itself out.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">How It Works</h2>
+      <p class="detail-section-desc">A systemd timer starts the script at 08:00. It runs for a few seconds, sends the email, and exits. Nothing runs in between, so idle cost is zero.</p>
+      <div class="flow-block">
+        <span class="flow-label">Daily Pipeline</span>
+        systemd timer (08:00)<br>
+        <span class="arrow">--&gt;</span> Fetch 15 RSS/Atom feeds + CISA KEV list<br>
+        <span class="arrow">--&gt;</span> Keep the last 36 hours, drop anything already sent<br>
+        <span class="arrow">--&gt;</span> Merge duplicates (shared CVE, similar titles)<br>
+        <span class="arrow">--&gt;</span> Score with rules (1-10)<br>
+        <span class="arrow">--&gt;</span> Re-rank the top 40 with Claude Haiku (optional)<br>
+        <span class="arrow">--&gt;</span> Email digest: Critical / Important / FYI<br>
+        <span class="arrow">--&gt;</span> Save history + ping Uptime Kuma
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <h3><i class="fas fa-rss" style="margin-right:8px;"></i>Collection</h3>
+          <p>RSS and Atom parsed with the standard library. A broken feed is logged and skipped, so one dead source never stops the digest. CISA KEV entries bypass the time filter.</p>
+          <span class="service-status status-live">&#9679; Live</span>
+        </div>
+        <div class="service-card">
+          <h3><i class="fas fa-clone" style="margin-right:8px;"></i>Deduplication</h3>
+          <p>The same story appears on many sites. Stories merge when they share a CVE ID or have similar titles (Jaccard overlap and <code>SequenceMatcher</code>), and the merged story remembers how many sources reported it.</p>
+          <span class="service-status status-live">&#9679; Live</span>
+        </div>
+        <div class="service-card">
+          <h3><i class="fas fa-sort-amount-down" style="margin-right:8px;"></i>Rule Scoring</h3>
+          <p>Keyword patterns add points: zero-day and actively exploited (+4), RCE or auth bypass (+3), ransomware or breach (+2), and so on. Listed in CISA KEV is +5, and low-value content like webinars is -3.</p>
+          <span class="service-status status-live">&#9679; Live</span>
+        </div>
+        <div class="service-card">
+          <h3><i class="fas fa-user-check" style="margin-right:8px;"></i>Personalised</h3>
+          <p>A keyword list of software I actually run (Proxmox, Tailscale, Docker and others) adds +3. A flaw in something I use ranks higher and is labelled in the email.</p>
+          <span class="service-status status-live">&#9679; Live</span>
+        </div>
+        <div class="service-card">
+          <h3><i class="fas fa-brain" style="margin-right:8px;"></i>LLM Re-rank</h3>
+          <p>Claude Haiku re-scores the 40 best candidates and catches duplicates the rules miss. If the key, the balance or the network fails, the digest still sends using rule scores.</p>
+          <span class="service-status status-live">&#9679; Live</span>
+        </div>
+        <div class="service-card">
+          <h3><i class="fas fa-envelope-open-text" style="margin-right:8px;"></i>Delivery</h3>
+          <p>HTML and plain-text email through Gmail SMTP using an App Password. Stories are grouped by score, and the footer states whether the LLM or rules did the ranking.</p>
+          <span class="service-status status-live">&#9679; Live</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LLM -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">Using an LLM Safely and Cheaply</h2>
+      <p class="detail-section-desc">The model is an extra layer on top of a working system, not a dependency.</p>
+      <div class="hardware-grid">
+        <div class="hardware-card">
+          <h3><i class="fas fa-coins" style="margin-right:8px;"></i>Cost Control</h3>
+          <p>The model only sees the 40 best candidates and replies with a JSON array of scores. That is roughly 6,000 to 8,000 tokens in and 2,000 to 3,000 out per run, which comes to pennies a month on a small model. The API account has a prepaid balance and a monthly spend limit.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-life-ring" style="margin-right:8px;"></i>Graceful Fallback</h3>
+          <p>A missing key, empty balance, network error or unreadable reply all fall back to rule scoring. The email is always sent.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-bug" style="margin-right:8px;"></i>Untrusted Input</h3>
+          <p>Feed text is written by third parties and could contain instructions aimed at the model. The prompt tells it to treat story text as data only, and the parser accepts nothing but a list of scores for known story IDs.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">Security</h2>
+      <p class="detail-section-desc">The job holds an email credential and an API key, so it is built on least privilege.</p>
+      <div class="principles-grid">
+        <div class="principle-card"><i class="fas fa-user-lock"></i> Runs as a dedicated system user with no login shell and no sudo rights.</div>
+        <div class="principle-card"><i class="fas fa-box"></i> systemd sandboxing: NoNewPrivileges, PrivateTmp, ProtectSystem=strict, ProtectHome, and write access to its own folder only.</div>
+        <div class="principle-card"><i class="fas fa-key"></i> Secrets live in one file readable only by the service user (mode 600). Gmail uses an App Password, so the real password is never stored.</div>
+        <div class="principle-card"><i class="fas fa-wallet"></i> Spend cap on the API account limits the damage if a key ever leaks.</div>
+        <div class="principle-card"><i class="fas fa-code"></i> All feed content is HTML-escaped before it goes into the email.</div>
+        <div class="principle-card"><i class="fas fa-ban"></i> No ports exposed. Remote access is SSH over Tailscale only.</div>
+      </div>
+    </div>
+
+    <!-- Monitoring -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">Monitoring &amp; Operations</h2>
+      <p class="detail-section-desc">A scheduled job that fails silently is worse than no job, so the digest reports on itself.</p>
+      <div class="hardware-grid">
+        <div class="hardware-card">
+          <h3><i class="fas fa-chart-line" style="margin-right:8px;"></i>Uptime Kuma Push Monitor</h3>
+          <p>The script pings a heartbeat URL after each run: success after a send or an empty run, failure with the error text if anything raises. The monitor expects a ping every 26 hours, so a dead machine also raises an alert.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-redo" style="margin-right:8px;"></i>Catch-up on Boot</h3>
+          <p>The timer uses <code>Persistent=true</code>, so a run missed while the machine was off happens at the next boot.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-vial" style="margin-right:8px;"></i>Dry-run Mode</h3>
+          <p><code>--dry-run</code> builds and prints the digest without sending mail or saving history, and <code>--no-llm</code> tests the feeds without spending anything.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testing & lessons -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">Testing &amp; Lessons Learned</h2>
+      <p class="detail-section-desc">The pipeline was built with an offline test harness, then verified live on the deployed machine.</p>
+      <div class="hardware-grid">
+        <div class="hardware-card">
+          <h3><i class="fas fa-check-double" style="margin-right:8px;"></i>Tests</h3>
+          <p>Covers RSS and Atom parsing, merging the same story across sources, scoring, malformed LLM replies, the history database, HTML escaping of hostile feed content, and the config loader. The first live run fetched about 370 items from 15 feeds.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-unlink" style="margin-right:8px;"></i>Feeds Break</h3>
+          <p>Two of the original 17 feeds failed on the first run: one site moved its feed and another served malformed XML. Failing per feed rather than per run was the right call.</p>
+        </div>
+        <div class="hardware-card">
+          <h3><i class="fas fa-search" style="margin-right:8px;"></i>Dedupe Limits</h3>
+          <p>Two articles on the same Docker bug with very different headlines were not merged by the rules. The LLM step helps, but a better similarity measure would too.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Future Plans -->
+    <div class="detail-section animate-on-scroll">
+      <h2 class="detail-section-title">Future Plans</h2>
+      <p class="detail-section-desc">Planned improvements.</p>
+      <div class="future-grid">
+        <div class="future-card">
+          <h3><i class="fas fa-envelope" style="margin-right:8px;"></i>Digest</h3>
+          <ul>
+            <li>Weekly top stories summary</li>
+            <li>Per-category sections</li>
+            <li>Feed health report in the footer</li>
+          </ul>
+        </div>
+        <div class="future-card">
+          <h3><i class="fas fa-bell" style="margin-right:8px;"></i>Alerting</h3>
+          <ul>
+            <li>Alert when the LLM falls back to rules</li>
+            <li>Push Critical stories immediately</li>
+          </ul>
+        </div>
+        <div class="future-card">
+          <h3><i class="fas fa-project-diagram" style="margin-right:8px;"></i>Ranking</h3>
+          <ul>
+            <li>Smarter duplicate detection</li>
+            <li>Learn from stories I open</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Download -->
+    <div class="download-section animate-on-scroll">
+      <div>
+        <h3><i class="fas fa-file-alt" style="color:#ff4b2b; margin-right:10px;"></i>Full Documentation *Private Details Redacted*</h3>
+        <p><span>SHA-256:</span> 1ea35898308f2ee674fe7df9f029b5b338f1f236a019744dd801c6bf9ccb9aa0</p>
+      </div>
+      <a href="Newsbox_Documentation_Public.docx" download="Newsbox_Documentation.docx" class="btn-dl">
+        <i class="fas fa-download" style="margin-right:8px;"></i>Download Docs
+      </a>
+    </div>
+
+    <!-- Back -->
+    <div style="padding: 3rem 0; text-align: center;">
+      <a href="index.html#projects" class="btn">&#8592; Back to Projects</a>
+    </div>
+
+  </div>
+
+  <script src="js/scroll-animations.js"></script>
+  <script src="js/burger.js"></script>
+</body>
+</html>
